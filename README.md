@@ -72,6 +72,24 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy_release.ps1 `
   -RefreshStatsAfterDeploy:$true
 ```
 
+## GitHub Release / 깃허브 릴리즈
+
+GitHub public mirror에서도 버전 릴리즈를 남기려면:
+
+```powershell
+$env:GITHUB_TOKEN="ghp_xxx"
+powershell -ExecutionPolicy Bypass -File .\scripts\create_github_release.ps1 `
+  -Version 0.9.7 `
+  -Repository gi-won/mpsep `
+  -InstallerPath .\build\MPSEP_Setup_v0.9.7.exe `
+  -ZipPath .\build\MPSEP_Setup_v0.9.7.zip
+```
+
+Notes:
+
+- Release body에는 `manifest/exe/zip` 공개 URL이 자동 포함됩니다.
+- `-InstallerPath`, `-ZipPath`를 생략하면 링크 중심 릴리즈만 생성됩니다.
+
 ## Git Policy / Git 운영 정책
 
 - Primary source of truth: **Gitea (private/internal)**

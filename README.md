@@ -7,7 +7,7 @@ EN: MPSEP is a Windows desktop automation app that fetches PDF attachments from 
 
 ## Current Status / 현재 상태
 
-- Client baseline: **v0.9.6**
+- Client baseline: **v0.9.7**
 - Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
 - Update flow: in-app update (download → hash verify → install → auto-restart)
 - Release hosting: home server + Cloudflare tunnel/domain
@@ -66,8 +66,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1
 
 # 3) Deploy release to home server
 powershell -ExecutionPolicy Bypass -File .\scripts\deploy_release.ps1 `
-  -Version 0.9.6 `
-  -InstallerPath .\build\MPSEP_Setup_v0.9.6.exe `
+  -Version 0.9.7 `
+  -InstallerPath .\build\MPSEP_Setup_v0.9.7.exe `
   -KeepLatest 5 `
   -RefreshStatsAfterDeploy:$true
 ```
@@ -84,9 +84,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy_release.ps1 `
 
 - Update E2E checklist: `deploy/home-server/update-e2e-next-steps.md`
 - Incident rollback runbook: `deploy/home-server/update-incident-rollback-plan.md`
+- Docs sync policy (Docs ignored -> separate repo/path): `deploy/home-server/docs-sync-policy.md`
 - Local development guide (ignored in git): `Docs/MPSEP_Development_Guide.md`
 
 ## License / 라이선스
 
-This project is currently operated as an internal/product-development reference.
-Final commercial licensing policy is not fixed yet.
+This project is dual-licensed:
+
+1. **AGPL-3.0-only** (default)
+2. **Commercial license exception** from Cellestasoft
+
+If you use MPSEP without a separate commercial contract, AGPL terms apply.
+
+See:
+
+- `LICENSE`
+- `LICENSE-COMMERCIAL.md`

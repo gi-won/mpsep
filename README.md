@@ -52,7 +52,7 @@ python -m pytest -q tests
 ## Build & Release
 
 - Build executable: PyInstaller
-- Build installer: Inno Setup
+- Build installer: Inno Setup (`scripts/build_installer.ps1`)
 - Deploy release: `scripts/deploy_release.ps1`
 - Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
 

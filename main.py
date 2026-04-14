@@ -173,8 +173,9 @@ def main() -> int:
     tray.run_all_requested.connect(window.run_all_profiles)
     tray.settings_requested.connect(window.open_settings)
 
-    from app.ui.toast_widget import ToastManager
+    from app.ui.toast_widget import ToastManager, set_toast_manager
     toast_manager = ToastManager(app)
+    set_toast_manager(toast_manager)
 
     def quit_app() -> None:
         scheduler.stop()

@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 from app.core.notifier import notify_info
 from app.core.printer import get_default_printer, get_available_printers
 from app.core.scheduler import ProfileScheduler
+from app.core.updater import consume_pending_update_marker
 from app.models.config import get_config
 from app.ui.main_window import MainWindow
 from app.ui.tray_icon import MpsepTrayIcon
@@ -21,6 +22,7 @@ from app.utils.single_instance import (
     acquire_single_instance,
     activate_existing_window,
 )
+from app.version import __version__
 logger = get_logger("MPSEP.main")
 
 
@@ -86,6 +88,30 @@ def _load_stylesheet(app: QApplication) -> None:
         logger.info("다크 모드 스타일시트 로드 완료: %s", qss_path)
     else:
         logger.warning("스타일시트를 찾을 수 없습니다: %s", qss_path)
+
+
+def _notify_post_update() -> None:
+    """Surface an update-completion toast once per applied update.
+
+    Triggered by a marker file written by the updater just before the app quit
+    for install. On the next launch we compare the marker's target version
+    against the running ``__version__`` and show an appropriate toast.
+    """
+    target = consume_pending_update_marker()
+    if not target:
+        return
+
+    def _show() -> None:
+        if target == __version__:
+            notify_info("MPSEP 업데이트 완료", f"v{__version__} 적용됨.")
+        else:
+            notify_info(
+                "MPSEP 업데이트",
+                f"업데이트 미반영 감지 — 예상 v{target}, 현재 v{__version__}.",
+            )
+
+    # Small delay so the toast manager/tray is fully up.
+    QTimer.singleShot(1500, _show)
 
 
 def main() -> int:
@@ -167,6 +193,10 @@ def main() -> int:
         )
     else:
         window.show()
+
+    # Post-update completion notice: if the previous session flagged a pending
+    # update, confirm it landed and inform the user (success / mismatch).
+    _notify_post_update()
 
     code = app.exec()
     scheduler.stop()

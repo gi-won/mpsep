@@ -1,45 +1,51 @@
 # MPSEP
 
-**MPSEP (Mail PDF Save, Edit, and Print)**  
-Windows desktop automation app that detects mail PDF attachments, applies stamp overlays, and prints documents automatically.
+**MPSEP = Mail PDF Save, Edit, Print**
 
-## Overview
+KR: MPSEP는 메일 PDF 첨부파일을 자동으로 수집하고, 도장(또는 결재란)을 합성한 뒤 인쇄까지 처리하는 Windows 데스크톱 자동화 앱입니다.  
+EN: MPSEP is a Windows desktop automation app that fetches PDF attachments from mail, applies stamp overlays, and prints them automatically.
 
-MPSEP is designed for small-team office workflows where PDF documents arrive by email and must be stamped, saved, and printed quickly with minimal manual work.
+## Current Status / 현재 상태
 
-## Key Features
+- Client baseline: **v0.9.6**
+- Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
+- Update flow: in-app update (download → hash verify → install → auto-restart)
+- Release hosting: home server + Cloudflare tunnel/domain
 
-- IMAP mailbox search and PDF attachment download
-- Duplicate-safe file saving and processing history
-- Stamp / stamp-block overlay on PDF documents
-- Automatic printing with configured Windows printer
-- Tray-based desktop operation
-- Manifest-based in-app update flow
-- Home-server release hosting and download stats
+## Core Features / 핵심 기능
 
-## Tech Stack
+- IMAP search and PDF attachment download
+- Duplicate-safe save + processing history
+- Stamp / stamp-block overlay on PDF
+- Windows printer integration (auto or selected printer)
+- Tray-based operation + single-instance guard
+- In-app updater with manifest + SHA-256 validation
+- Incident rollback support (server manifest rollback + client reinstall path)
+
+## Tech Stack / 기술 스택
 
 - Python 3.12
 - PyQt6
 - PyMuPDF (fitz)
 - pywin32
+- APScheduler
 - PyInstaller
 - Inno Setup
 
-## Project Structure
+## Repository Layout / 저장소 구조
 
 ```text
 app/
   core/        # mail fetcher, stamp engine, printer, updater
-  ui/          # main window and dialogs
-  models/      # config/profile/history models
+  ui/          # main window, dialogs, tray, toast
+  models/      # config/profile/history
   utils/       # paths, logger, crypto, autostart, single instance
 deploy/        # home-server deploy templates and ops docs
-scripts/       # build, deploy, manifest, and operations scripts
+scripts/       # build/deploy/manifest/ops scripts
 tests/         # pytest suite
 ```
 
-## Local Development
+## Local Development / 로컬 개발
 
 ```powershell
 python -m venv .venv
@@ -49,26 +55,38 @@ pip install -r requirements-dev.txt
 python -m pytest -q tests
 ```
 
-## Build & Release
+## Build & Release / 빌드 및 배포
 
-- Build executable: PyInstaller
-- Build installer: Inno Setup (`scripts/build_installer.ps1`)
-- Deploy release: `scripts/deploy_release.ps1`
-- Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
+```powershell
+# 1) Build executable
+.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean build\mpsep.spec --distpath dist_opt --workpath build\_work\mpsep
 
-## Git Operation Policy
+# 2) Build installer (ISCC auto-detect)
+powershell -ExecutionPolicy Bypass -File .\scripts\build_installer.ps1
 
-- Primary operational remote: **Gitea**
-- Secondary mirror/public remote: **GitHub**
-- One-way mirror policy and server scripts:
+# 3) Deploy release to home server
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy_release.ps1 `
+  -Version 0.9.6 `
+  -InstallerPath .\build\MPSEP_Setup_v0.9.6.exe `
+  -KeepLatest 5 `
+  -RefreshStatsAfterDeploy:$true
+```
+
+## Git Policy / Git 운영 정책
+
+- Primary source of truth: **Gitea (private/internal)**
+- Public mirror: **GitHub (sanitized subset)**
+- Mirror/ops docs:
   - `deploy/home-server/mpsep-git-ops-policy.md`
   - `deploy/home-server/git-mirror/README.md`
 
-## Documents
+## Operations Docs / 운영 문서
 
-- Development guide (local doc): `Docs/MPSEP_Development_Guide.md`
+- Update E2E checklist: `deploy/home-server/update-e2e-next-steps.md`
+- Incident rollback runbook: `deploy/home-server/update-incident-rollback-plan.md`
+- Local development guide (ignored in git): `Docs/MPSEP_Development_Guide.md`
 
-## License
+## License / 라이선스
 
-This repository is currently operated as a public project reference.
-Commercial redistribution policy is not defined yet.
+This project is currently operated as an internal/product-development reference.
+Final commercial licensing policy is not fixed yet.

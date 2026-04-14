@@ -1,0 +1,5 @@
+PyQt6>=6.6.0
+PyMuPDF>=1.24.0
+pywin32>=306
+cryptography>=42.0.0
+APScheduler>=3.10.0

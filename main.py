@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 from app.core.notifier import notify_info
 from app.core.printer import get_default_printer, get_available_printers
 from app.core.scheduler import ProfileScheduler
-from app.core.updater import consume_pending_update_marker
+from app.core.updater import consume_pending_update_marker, is_same_or_newer_version
 from app.models.config import get_config
 from app.ui.main_window import MainWindow
 from app.ui.tray_icon import MpsepTrayIcon
@@ -102,9 +102,11 @@ def _notify_post_update() -> None:
         return
 
     def _show() -> None:
-        if target == __version__:
+        logger.info("post-update marker check: target=%s current=%s", target, __version__)
+        if is_same_or_newer_version(__version__, target):
             notify_info("MPSEP 업데이트 완료", f"v{__version__} 적용됨.")
         else:
+            logger.warning("post-update mismatch: target=%s current=%s", target, __version__)
             notify_info(
                 "MPSEP 업데이트",
                 f"업데이트 미반영 감지 — 예상 v{target}, 현재 v{__version__}.",

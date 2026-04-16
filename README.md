@@ -51,3 +51,8 @@ See:
 
 - `LICENSE`
 - `LICENSE-COMMERCIAL.md`
+
+## Contact / 문의
+
+- Licensing/commercial inquiries: use GitHub Issues  
+  `https://github.com/gi-won/mpsep/issues`

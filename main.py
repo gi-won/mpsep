@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import os
 import sys
 
@@ -24,6 +25,7 @@ from app.utils.single_instance import (
 )
 from app.version import __version__
 logger = get_logger("MPSEP.main")
+WINDOWS_APP_ID = "CellestaSoft.MPSEP"
 
 
 def _ensure_default_profile(config):
@@ -116,6 +118,31 @@ def _notify_post_update() -> None:
     QTimer.singleShot(1500, _show)
 
 
+def _set_windows_app_id() -> None:
+    """작업표시줄 아이콘 그룹화를 위한 Windows AppUserModelID를 설정한다."""
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(WINDOWS_APP_ID)
+    except Exception:
+        logger.warning("AppUserModelID 설정 실패", exc_info=True)
+
+
+def _hide_console_window() -> None:
+    """Windows에서 python.exe로 실행되더라도 콘솔 창을 숨긴다."""
+    if sys.platform != "win32":
+        return
+    if os.environ.get("MPSEP_SHOW_CONSOLE", "").strip() == "1":
+        return
+    try:
+        hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+        if hwnd:
+            # 0 = SW_HIDE
+            ctypes.windll.user32.ShowWindow(hwnd, 0)
+    except Exception:
+        logger.warning("콘솔 숨김 처리 실패", exc_info=True)
+
+
 def main() -> int:
     if not acquire_single_instance():
         # 트레이 상주 앱 특성상 창 제목 매칭이 실패할 수 있으므로
@@ -127,6 +154,8 @@ def main() -> int:
     parser.add_argument("--minimized", action="store_true", help="start minimized to tray")
     args = parser.parse_args()
 
+    _set_windows_app_id()
+    _hide_console_window()
     app = QApplication(sys.argv)
     app.setApplicationName("MPSEP")
     app.setOrganizationName("Cellesta soft")
@@ -158,10 +187,13 @@ def main() -> int:
 
     window = MainWindow(config)
 
-    icon_path = resource_path("resources", "icons", "tray.ico")
+    icon_path = resource_path("resources", "icons", "app.ico")
     if not os.path.exists(icon_path):
-        icon_path = resource_path("resources", "icons", "app.ico")
-    tray_icon = QIcon(icon_path) if os.path.exists(icon_path) else app.style().standardIcon(app.style().StandardPixmap.SP_ComputerIcon)
+        icon_path = resource_path("resources", "icons", "tray.ico")
+    tray_icon = QIcon(icon_path) if os.path.exists(icon_path) else app.style().standardIcon(
+        app.style().StandardPixmap.SP_ComputerIcon
+    )
+    app.setWindowIcon(tray_icon)
 
     tray = MpsepTrayIcon(tray_icon)
     tray.setToolTip("MPSEP")

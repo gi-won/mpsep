@@ -7,7 +7,7 @@ EN: MPSEP is a Windows desktop automation app that fetches PDF attachments from 
 
 ## Current Status / 현재 상태
 
-- Client baseline: **v0.9.7**
+- Client baseline: **v0.9.8.2**
 - Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
 - Update flow: in-app update (download → hash verify → install → auto-restart)
 - Release hosting: home server + Cloudflare tunnel/domain
@@ -18,9 +18,41 @@ EN: MPSEP is a Windows desktop automation app that fetches PDF attachments from 
 - Duplicate-safe save + processing history
 - Stamp / stamp-block overlay on PDF
 - Windows printer integration (auto or selected printer)
+- Modular automation pipeline per profile (step order configurable)
+- Step-level ON/OFF with dependency guard
+- One-click pipeline presets: `저장만`, `저장+출력`, `출력만`, `전체 단계`
+- Configurable download filename template (`{date}`, `{subject}`, `{original}`, `{yyyymmdd}`, `{mmdd}`, `{yyyy}`, `{mm}`, `{dd}`)
 - Tray-based operation + single-instance guard
 - In-app updater with manifest + SHA-256 validation
 - Incident rollback support (server manifest rollback + client reinstall path)
+
+## UX Update (2026-04) / UX 개선
+
+- Main screen simplified with tabs:
+  - `실행`: profile selection, run actions, progress
+  - `처리 내역`: recent history
+  - `도구`: settings, update, folder shortcuts
+- Profile editor converted to step-by-step tabs:
+  - `프로필`, `메일 연결`, `메일 필터`, `폴더`, `도장`, `자동화 순서`, `인쇄`
+- `자동화 순서` tab supports:
+  - reorder steps (`위로/아래로`)
+  - enable/disable each step
+  - preset buttons for non-technical users
+- `폴더` tab exposes download filename template (e.g. `{original}_{mmdd}`)
+
+## Roadmap / 로드맵
+
+Next feature track: multi-provider mail integration (see `Docs/MPSEP_Mail_Provider_Design.md`).
+
+- **v0.9.8** — Phase A: provider abstraction + IMAP migration (internal refactor)
+- **v0.9.8.1** — Phase B: Microsoft Graph (Outlook 365 / Exchange Online) via MSAL Device Code + provider-selection UI + missing-mail banner
+- **v0.9.8.2** — Phase C: MS Outlook local (pywin32 MAPI) for closed-network / Outlook-only PCs ✅
+- **v0.9.8.x / v0.10.0 (TBD)** — Phase D: Gmail API (Google Workspace) via OAuth2 loopback
+
+UX notes:
+
+- Provider selection shows presets **and** keeps manual-input fields editable side by side.
+- No onboarding wizard — if no mail account is configured, the `실행` tab shows a blocking banner pointing to `프로필 > 메일 연결`.
 
 ## Tech Stack / 기술 스택
 

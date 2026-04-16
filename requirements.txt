@@ -3,3 +3,4 @@ PyMuPDF>=1.24.0
 pywin32>=306
 cryptography>=42.0.0
 APScheduler>=3.10.0
+msal>=1.26.0

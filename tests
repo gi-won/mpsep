@@ -3,6 +3,7 @@ tree gitea/main:tests
 conftest.py
 test_config_defaults.py
 test_mail_fetcher.py
+test_mail_providers.py
 test_printer.py
 test_stamp_engine.py
 test_updater.py

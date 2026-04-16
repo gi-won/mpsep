@@ -170,8 +170,7 @@ def main() -> int:
     scheduler = ProfileScheduler(config, lambda p: window.run_profile_by_id(p.id))
     scheduler.start()
 
-    tray.open_requested.connect(window.showNormal)
-    tray.open_requested.connect(window.activateWindow)
+    tray.open_requested.connect(window.show_from_tray)
     tray.run_all_requested.connect(window.run_all_profiles)
     tray.settings_requested.connect(window.open_settings)
 

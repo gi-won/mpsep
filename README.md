@@ -7,7 +7,7 @@ EN: MPSEP is a Windows desktop automation app that fetches PDF attachments from 
 
 ## Current Status / 현재 상태
 
-- Client baseline: **v0.9.8.2**
+- Client baseline: **v0.9.8.3**
 - Update endpoint: `https://mpsep-updates.cellestasoft.com/manifest.json`
 - Update flow: in-app update (download → hash verify → install → auto-restart)
 - Release hosting: home server + Cloudflare tunnel/domain
@@ -47,7 +47,7 @@ Next feature track: multi-provider mail integration (see `Docs/MPSEP_Mail_Provid
 - **v0.9.8** — Phase A: provider abstraction + IMAP migration (internal refactor)
 - **v0.9.8.1** — Phase B: Microsoft Graph (Outlook 365 / Exchange Online) via MSAL Device Code + provider-selection UI + missing-mail banner
 - **v0.9.8.2** — Phase C: MS Outlook local (pywin32 MAPI) for closed-network / Outlook-only PCs ✅
-- **v0.9.8.x / v0.10.0 (TBD)** — Phase D: Gmail API (Google Workspace) via OAuth2 loopback
+- **v0.9.8.3** — Phase D: Gmail API (Google Workspace) via OAuth2 loopback ✅
 
 UX notes:
 
